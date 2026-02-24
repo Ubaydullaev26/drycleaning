@@ -1,0 +1,54 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h4 class="m-0">Прайс</h4>
+</div>
+
+<div class="card card-soft p-3 mb-3">
+  <form class="row g-2">
+    <div class="col-md-6">
+      <input class="form-control" name="q" value="{{ q }}" placeholder="Поиск: услуга / категория / подкатегория">
+    </div>
+    <div class="col-md-3">
+      <select class="form-select" name="cat">
+        <option value="">Все категории</option>
+        {% for c in categories %}
+          <option value="{{ c.category__id }}" {% if cat|stringformat:"s" == c.category__id|stringformat:"s" %}selected{% endif %}>
+            {{ c.category__name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-grid">
+      <button class="btn btn-outline-secondary">Фильтр</button>
+    </div>
+  </form>
+</div>
+
+<div class="card card-soft">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Категория</th>
+          <th>Подкатегория</th>
+          <th>Услуга</th>
+          <th class="text-end">Цена</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+        <tr>
+          <td>{{ it.category.name }}</td>
+          <td>{{ it.subcategory.name }}</td>
+          <td>{{ it.name }}</td>
+          <td class="text-end">{{ it.price }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted p-4">Прайс пока пуст</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

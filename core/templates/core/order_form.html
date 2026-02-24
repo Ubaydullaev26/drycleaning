@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h4 class="mb-3">Новый заказ</h4>
+
+<div class="card card-soft p-3">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary">Создать</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h4 class="m-0">Заказ #{{ order.id }}</h4>
+  <form method="post" action="{% url 'core:order_set_status' order.id %}" class="d-flex gap-2">
+    {% csrf_token %}
+    <select class="form-select" name="work_status">
+      {% for val, label in order.WorkStatus.choices %}
+        <option value="{{ val }}" {% if order.work_status == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-outline-primary">Сохранить статус</button>
+  </form>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-5">
+    <div class="card card-soft p-3">
+      <div><b>Клиент:</b> {{ order.client.name }}</div>
+      <div><b>Телефон:</b> {{ order.client.phone|default:"-" }}</div>
+      <div><b>Дата приема:</b> {{ order.received_at }}</div>
+      <div><b>Дата исполнения:</b> {{ order.due_date }}</div>
+      <div><b>Статус:</b> {{ order.get_work_status_display }}</div>
+      <hr>
+      <div><b>Скидка клиента:</b> {{ order.client.discount_percent }}%</div>
+      <div><b>Доп скидка:</b> {{ order.extra_discount_percent }}%</div>
+      <div><b>Итого скидка:</b> {{ discount }}%</div>
+      <hr>
+      <div><b>Итого:</b> {{ total }}</div>
+      <div><b>К оплате:</b> {{ total_after }}</div>
+      {% if order.note %}
+        <hr>
+        <div><b>Заметки:</b><br>{{ order.note }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card card-soft">
+      <div class="p-3 border-bottom"><b>Позиции заказа</b></div>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Услуга</th>
+              <th class="text-end">Цена</th>
+              <th class="text-end">Кол-во</th>
+              <th class="text-end">Сумма</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in order.items.all %}
+            <tr>
+              <td>{{ it.price_item.name }}</td>
+              <td class="text-end">{{ it.unit_price }}</td>
+              <td class="text-end">{{ it.qty }}</td>
+              <td class="text-end">{{ it.line_total }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
